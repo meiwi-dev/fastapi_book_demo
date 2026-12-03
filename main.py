@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import Body, FastAPI
 from books import BOOKS
 
 app = FastAPI()
@@ -35,4 +35,15 @@ async def read_author_category_by_query(book_author: str, category: str):
 
     return books_to_return
 
+#Add a new book to the list using a POST request body
+@app.post("/books/create_book")
+async def create_book(new_book=Body()):
+    BOOKS.append(new_book)
+
+#Update a book using PUT Method
+@app.put("/books/update_book")
+async def update_book(updated_book=Body()):
+    for i in range(len(BOOKS)):
+        if BOOKS[i].get("title").casefold() == updated_book.get("title").casefold():
+            BOOKS[i] = updated_book
 
