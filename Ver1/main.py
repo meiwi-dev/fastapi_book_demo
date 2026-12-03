@@ -35,6 +35,15 @@ async def read_author_category_by_query(book_author: str, category: str):
 
     return books_to_return
 
+#Filter books by specific author
+@app.get("/books/byauthor/")
+async def read_author_by_query(author: str):
+    books_to_return = []
+    for book in BOOKS:
+        if book.get("author").casefold() == author.casefold():
+            books_to_return.append(book)
+    return books_to_return
+
 #Add a new book to the list using a POST request body
 @app.post("/books/create_book")
 async def create_book(new_book=Body()):
@@ -46,4 +55,13 @@ async def update_book(updated_book=Body()):
     for i in range(len(BOOKS)):
         if BOOKS[i].get("title").casefold() == updated_book.get("title").casefold():
             BOOKS[i] = updated_book
+
+#Delete a specific book by title
+@app.delete("/books/delete_book/{book_title}")
+async def delete_book(book_title: str):
+    for i in range(len(BOOKS)):
+        if BOOKS[i].get("title").casefold() == book_title.casefold():
+            BOOKS.pop(i)
+            break
+
 
