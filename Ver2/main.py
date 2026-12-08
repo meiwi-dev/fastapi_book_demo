@@ -9,12 +9,6 @@ async def read_all_books():
     """Return a list of all books"""
     return BOOKS
 
-@app.get("/books/{book_id}")
-async def read_book(book_id: int):
-    """Return a book by its Book ID."""
-    for book in BOOKS:
-        if book.id == book_id:
-            return book
 
 @app.get("/books/")
 async def read_book_by_rating(book_rating: int):
@@ -24,6 +18,23 @@ async def read_book_by_rating(book_rating: int):
         if book.rating == book_rating:
             books_to_return.append(book)
     return books_to_return
+
+@app.get("/books/publish/")
+async def read_book_by_published_date(published_date: int):
+    """Return a list of books filtered by published date."""
+    books_to_return = []
+    for book in BOOKS:
+        if book.published_date == published_date:
+            books_to_return.append(book)
+    return books_to_return
+
+@app.get("/books/{book_id}")
+async def read_book(book_id: int):
+    """Return a book by its Book ID."""
+    for book in BOOKS:
+        if book.id == book_id:
+            return book
+
 
 @app.post("/create-book")
 async def create_book(book_request: BookRequest):
@@ -42,5 +53,14 @@ async def update_book(book: BookRequest):
     for i in range(len(BOOKS)):
         if BOOKS[i].id == book.id:
             BOOKS[i] = book
+
+@app.delete("/books/{book_id}")
+async def delete_book(book_id: int):
+    """Delete a book by its Book ID."""
+    for i in range(len(BOOKS)):
+        if BOOKS[i].id == book_id:
+            BOOKS.pop(i)
+            break
+
 
 
