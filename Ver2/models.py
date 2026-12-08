@@ -1,5 +1,6 @@
 from fastapi import FastAPI, Body
 from pydantic import BaseModel, Field
+from typing import Optional
 
 class Book:
     id: int
@@ -17,11 +18,22 @@ class Book:
 
 # Pydantic Validation
 class BookRequest(BaseModel):
-    id: int
+    id: Optional[int] = Field(description="ID is not required on creation", default=None)
     title: str = Field(min_length=2)
     author: str = Field(min_length=2)
     description: str = Field(min_length=1, max_length=1000)
     rating: int = Field(gt=0, lt=11)
+
+    model_config = {
+        "json_schema_extra":{
+            "example": {
+                "title": "A new book",
+                "author": "New Author",
+                "description": "A new description of the book",
+                "rating": 5,
+            }
+        }
+    }
 
 
 BOOKS = [
