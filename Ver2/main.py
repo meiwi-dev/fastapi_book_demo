@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Body
+from fastapi import FastAPI, Path, Query
 from pydantic import BaseModel
 from models import BOOKS, BookRequest, Book
 
@@ -11,7 +11,7 @@ async def read_all_books():
 
 
 @app.get("/books/")
-async def read_book_by_rating(book_rating: int):
+async def read_book_by_rating(book_rating: int = Query(gt=0, lt=6)):
     """Return a list of books filtered by rating."""
     books_to_return = []
     for book in BOOKS:
@@ -20,7 +20,7 @@ async def read_book_by_rating(book_rating: int):
     return books_to_return
 
 @app.get("/books/publish/")
-async def read_book_by_published_date(published_date: int):
+async def read_book_by_published_date(published_date: int = Query(min_length=1, max_length=4)):
     """Return a list of books filtered by published date."""
     books_to_return = []
     for book in BOOKS:
@@ -29,7 +29,7 @@ async def read_book_by_published_date(published_date: int):
     return books_to_return
 
 @app.get("/books/{book_id}")
-async def read_book(book_id: int):
+async def read_book(book_id: int = Path(gt=0)):
     """Return a book by its Book ID."""
     for book in BOOKS:
         if book.id == book_id:
@@ -55,7 +55,7 @@ async def update_book(book: BookRequest):
             BOOKS[i] = book
 
 @app.delete("/books/{book_id}")
-async def delete_book(book_id: int):
+async def delete_book(book_id: int = Path(gt=0)):
     """Delete a book by its Book ID."""
     for i in range(len(BOOKS)):
         if BOOKS[i].id == book_id:
